@@ -1,7 +1,7 @@
 # IPL Win Predictor: Sprint 1 Report
 
 **Team Phoenix:** Charan Kumar, Shishir, Dhanush, Janesh  
-**Sprint:** 14 to 19 December 2026 (status as of 21 December 2026)
+**Sprint:** 14 to 19 December 2026 (status updated 24 December 2026)
 
 ## Introduction
 The IPL Win Predictor estimates the chasing team's chance of winning from the current match situation. This project rebuilds an earlier project, [shishir-20/IPL-WIN-PREDICTOR](https://github.com/shishir-20/IPL-WIN-PREDICTOR).
@@ -17,7 +17,11 @@ The data covers IPL seasons 2008 to 2019.
 | matches.csv | 756 | 18 |
 | deliveries.csv | 179,078 | 21 |
 
-`matches.csv` has 7 missing cities and 4 missing winners. The planned cleaning step fills the cities, drops matches without a winner and standardises team and city names.
+The raw matches.csv has 7 missing cities and 4 missing winners. ml/clean.py fills missing cities with Dubai, drops matches without a winner, standardises team and city names, and writes data/matches_clean.csv and data/deliveries_clean.csv. These cleaned files are present locally.
+
+## Charts
+![Win rate by team](win_rate_team.png)
+![Win rate by city](win_rate_city.png)
 
 ## Features
 | Feature | Meaning |
@@ -38,19 +42,25 @@ The Flask API (`backend/app.py`) has two routes:
 - `/` confirms that the server is running.
 - `/cities` returns the sorted list of cities. It uses the cleaned file when available, otherwise the raw file.
 
+### Endpoint checks
+On 24 December 2026, the local Flask development server returned HTTP 200 for both routes. The home route returned the running message; /cities returned a sorted JSON list including Bengaluru.
+
+![Home endpoint response](sprint1_home.png)
+![Cities endpoint response](sprint1_cities.png)
+
 ## Progress
 | Work | Status |
 |---|---|
 | Repository and dataset | Done |
 | Web page and dropdowns | Done |
 | Feature script | Done on raw data; rerun on cleaned data pending |
-| Flask API and report | Written; to be merged |
-| Data cleaning (`ml/clean.py`) | Pending |
-| Charts (`ml/charts.py`) | Pending |
+| Flask API and report | Routes tested locally; report updated locally; review and merge pending |
+| Data cleaning | Script and cleaned CSVs present locally and on main |
+| Charts | Script and PNGs present locally and on main; included above |
 | README | Pending |
 
 ## Next sprint
-- Finish data cleaning and charts, then regenerate the features.
+- Regenerate and validate the features on cleaned data.
 - Complete the README.
-- Train a first model and add a prediction route to the API.
-- Connect the Predict button to that route.
+- Obtain the trained model and compatible scikit-learn version, then validate the prediction route.
+- Validate the Predict button end to end.
