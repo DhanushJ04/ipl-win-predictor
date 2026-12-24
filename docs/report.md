@@ -19,7 +19,7 @@ The data covers IPL seasons 2008 to 2019.
 | matches.csv | 756 | 18 |
 | deliveries.csv | 179,078 | 21 |
 
-The raw matches.csv has 7 missing cities and 4 missing winners. ml/clean.py fills missing cities with Dubai, drops matches without a winner, standardises team and city names, and writes data/matches_clean.csv and data/deliveries_clean.csv. These cleaned files are present locally. After cleaning, `matches_clean.csv` contains 752 matches (756 minus the 4 matches without a winner).
+The raw `matches.csv` has 7 missing cities and 4 missing winners. `ml/clean.py` fills missing cities with Dubai, drops the 4 matches without a winner (leaving 752 matches), and standardises team and city names (for example, Delhi Daredevils to Delhi Capitals and Bangalore to Bengaluru). It writes `data/matches_clean.csv` and `data/deliveries_clean.csv`, which are on main and locally.
 
 ## Charts
 ![Win rate by team](win_rate_team.png)
