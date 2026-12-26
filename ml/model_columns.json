@@ -1,0 +1,9 @@
+[
+    "batting_team",
+    "bowling_team",
+    "city",
+    "target",
+    "runs_left",
+    "balls_left",
+    "wickets_left"
+]
