@@ -17,6 +17,15 @@ matches = matches.replace({c: names for c in ["team1", "team2", "winner", "toss_
 deliveries = deliveries.replace({c: names for c in ["batting_team", "bowling_team"]})
 matches["city"] = matches["city"].replace({"Bangalore": "Bengaluru"})
 
+# Sprint 2: keep only the 8 teams that appear on the web page
+CURRENT_TEAMS = ["Chennai Super Kings", "Delhi Capitals", "Kings XI Punjab",
+                 "Kolkata Knight Riders", "Mumbai Indians", "Rajasthan Royals",
+                 "Royal Challengers Bangalore", "Sunrisers Hyderabad"]
+matches = matches[matches["team1"].isin(CURRENT_TEAMS) & matches["team2"].isin(CURRENT_TEAMS)]
+deliveries = deliveries[deliveries["match_id"].isin(matches["id"])]
 matches.to_csv("data/matches_clean.csv", index=False)
 deliveries.to_csv("data/deliveries_clean.csv", index=False)
 print(matches[["city", "winner"]].isnull().sum())
+print("matches:", len(matches), "| deliveries:", len(deliveries))
+print("teams:", sorted(set(matches["team1"]) | set(matches["team2"])))
+print("missing city/winner:", matches["city"].isnull().sum(), matches["winner"].isnull().sum())
