@@ -1,26 +1,52 @@
 import pickle
 import pandas as pd
 
+# Load saved model
 with open("ml/pipe.pkl", "rb") as f:
-    pipe = pickle.load(f)
+    model = pickle.load(f)
 
-def win_chance(batting, bowling, city, target, runs_left, balls_left, wickets_left):
-    row = pd.DataFrame([{"batting_team": batting, "bowling_team": bowling, "city": city,
-                         "target": target, "runs_left": runs_left,
-                         "balls_left": balls_left, "wickets_left": wickets_left}])
-    return round(pipe.predict_proba(row)[0, 1] * 100, 1)
 
-MI, CSK = "Mumbai Indians", "Chennai Super Kings"
+def predict_win(runs_left, balls_left, wickets_left):
+    data = pd.DataFrame([{
+        "batting_team": "Mumbai Indians",
+        "bowling_team": "Chennai Super Kings",
+        "city": "Mumbai",
+        "target": 180,
+        "runs_left": runs_left,
+        "balls_left": balls_left,
+        "wickets_left": wickets_left
+    }])
+
+    probabilities = model.predict_proba(data)[0]
+
+    results = dict(zip(model.classes_, probabilities))
+
+    return round(results[1] * 100, 2), round(results[0] * 100, 2)
+
+
+# Test different match situations
 cases = [
-    ("Needs 5 off 12 balls, 8 wickets left", win_chance(MI, CSK, "Mumbai", 180, 5, 12, 8), "high"),
-    ("Needs 80 off 60 balls, 7 wickets left", win_chance(MI, CSK, "Mumbai", 180, 80, 60, 7), "above 50"),
-    ("Needs 100 off 30 balls, 3 wickets left", win_chance(MI, CSK, "Mumbai", 180, 100, 30, 3), "low"),
-    ("Needs 60 off 24 balls, 1 wicket left", win_chance(MI, CSK, "Mumbai", 180, 60, 24, 1), "low"),
+    ("Easy chase", 5, 12, 8),
+    ("Balanced chase", 80, 60, 7),
+    ("Difficult chase", 100, 30, 3),
+    ("Very difficult chase", 60, 24, 1)
 ]
-for name, chance, expected in cases:
-    print(f"{name}: {chance}% (expected {expected})")
 
-# The chance must fall when more runs are needed, and rise when more wickets are left
-assert win_chance(MI, CSK, "Mumbai", 180, 40, 60, 6) > win_chance(MI, CSK, "Mumbai", 180, 90, 60, 6)
-assert win_chance(MI, CSK, "Mumbai", 180, 60, 60, 8) > win_chance(MI, CSK, "Mumbai", 180, 60, 60, 2)
-print("Direction checks passed")
+for name, runs, balls, wickets in cases:
+    win, lose = predict_win(runs, balls, wickets)
+
+    print(f"\n{name}")
+    print(f"Runs needed: {runs}")
+    print(f"Balls remaining: {balls}")
+    print(f"Wickets remaining: {wickets}")
+    print(f"Mumbai Indians: {win}%")
+    print(f"Chennai Super Kings: {lose}%")
+    print(f"Total probability: {win + lose:.2f}%")
+
+    assert abs(win + lose - 100) < 0.1
+
+# Verify that predictions respond logically to changes
+assert predict_win(40, 60, 6)[0] > predict_win(90, 60, 6)[0]
+assert predict_win(60, 60, 8)[0] > predict_win(60, 60, 2)[0]
+
+print("\nAll model tests passed!")
