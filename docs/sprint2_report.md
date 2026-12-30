@@ -2,8 +2,8 @@
 
 **Team Phoenix:** Charan Kumar, Shishir, Dhanush, Janesh  
 **Sprint:** 21–26 December 2026  
-**Status updated:** 29 December 2026  
-**Status:** Data and model merged; backend integrated and tested locally. Frontend integration and Sprint 2 report review are pending verification.
+**Status updated:** 30 December 2026  
+**Status:** All four team members' Sprint 2 contributions are merged. Backend tests and end-to-end frontend integration have passed. Final report review is pending.
 
 ## 1. Summary and objectives
 
@@ -156,51 +156,76 @@ The five tests in `backend/test_api.py` were run against the actual saved model 
 
 ## 5. Frontend (Dhanush)
 
-The updated Sprint 2 plan proposes a real `POST /predict` connection rather than fixed sample probabilities. The intended page loads valid teams and cities, checks user input, submits match details to the backend and displays both returned probabilities. The backend is now available locally for this integration.
+The Sprint 2 frontend was merged through PR #11. It connects to the Flask API, validates match inputs and displays the actual model-generated win probabilities.
 
-At the time of this report, the latest fetched `main` still contains the Sprint 1 frontend code. Dhanush's final Sprint 2 page, browser validation matrix, and desktop/mobile screenshots have not been verified in this branch. These should be added after the frontend handoff and end-to-end testing.
+### End-to-end testing — 30 December 2026
+
+All tests below were performed on the merged application.
+
+| Test case | Actual result | Status |
+|---|---|---|
+| Normal chase | MI 51.4%, CSK 48.6% | Passed |
+| Easy chase | MI 93.1%, CSK 6.9% | Passed |
+| Difficult chase | MI 5.3%, CSK 94.7% | Passed |
+| Invalid overs (12.6) | Validation error | Passed |
+| Same batting and bowling teams | Validation error | Passed |
+| Score equal to target | Validation error | Passed |
+
+All five backend tests also passed on the merged main branch in 5.06 seconds.
+
+![Successful frontend prediction](sprint2_frontend.png)
+
+Further frontend validation details are documented in [validation_matrix.md](validation_matrix.md).
 
 ## 6. Sprint progress
 
-| Workstream | Owner | Verified status as of 29 December |
+| Workstream | Owner | Verified status as of 30 December |
 |---|---|---|
 | Data cleaning, charts and QA | Charan | Completed and merged in PR #9 |
 | Features, model training and saved model | Shishir | Completed and merged in PR #8 |
-| Flask API, contract and tests | Janesh | Local integration complete; 5/5 tests passed; PR pending |
-| Frontend and browser integration | Dhanush | Pending verification of final Sprint 2 handoff |
-| Combined Sprint 2 report | Team Phoenix | Data, model and backend sections updated; frontend evidence and team review pending |
+| Flask API, contract and tests | Janesh | Completed and merged in PR #10 |
+| Frontend and browser integration | Dhanush | Completed and merged in PR #11 |
+| End-to-end integration testing | Team Phoenix | Passed |
+| Combined Sprint 2 report | Team Phoenix | Updated; final review pending |
 
 ### Day-wise plan and actual handoff status
 
-| Planned date | Sprint activity | Status |
+| Planned date | Sprint activity | Actual status |
 |---|---|---|
-| 21 Dec | Cleaning, feature rebuild, and API contract | Data and features now merged; contract prepared |
-| 22 Dec | Charts, encoding, input checks and backend setup | Charts and model setup available; backend setup verified |
-| 23 Dec | Model artifact, training QA, and prediction display | Saved model and QA available; frontend display pending verification |
-| 24 Dec | Model evaluation and API testing | Evaluation reported by Shishir; final real-model API tests completed on 29 Dec |
-| 25–26 Dec | Reviews, merges and sprint report | Charan and Shishir merged; remaining backend/frontend review and report completion pending |
-| 29 Dec | Backend integration with the saved model | Model compatibility, five API tests and live prediction verified |
+| 21 Dec | Cleaning, feature rebuild and API contract | Completed |
+| 22 Dec | Charts, encoding, input checks and backend setup | Completed |
+| 23 Dec | Model artifact, training QA and prediction display | Completed |
+| 24 Dec | Model evaluation and API testing | Completed |
+| 25-26 Dec | Reviews, merges and sprint report | Development subsequently merged |
+| 29 Dec | Backend integration with saved model | Verified |
+| 30 Dec | Merged application and end-to-end testing | Passed |
 
 ## 7. What we changed after the analysis
 
-- The training data now matches the eight supported teams, reducing the cleaned match count from 752 in Sprint 1 to 568 in Sprint 2. Filtering abnormal or DLS-adjusted matches leaves 545 for modelling.
-- Features count legal deliveries correctly and express the chase as runs, balls and wickets remaining.
-- Model performance is evaluated using grouped match-based splits rather than a random delivery-row split, reducing train/test leakage.
-- The prediction API uses the saved model, validates JSON requests, and reports missing dependencies instead of inventing a prediction.
-- Overs are converted using cricket notation rather than ordinary decimal arithmetic, and input validation rejects fractional score, target and wickets values.
-- The updated plan moves real frontend/API integration into Sprint 2, subject to team confirmation and end-to-end verification.
+- The training data was restricted to the eight supported teams, leaving 568 cleaned matches and 545 matches for modelling.
+- Features correctly represent legal balls, remaining runs and wickets.
+- Grouped match-based evaluation reduces data leakage.
+- The Flask API uses the actual trained model and validates prediction requests.
+- Cricket overs notation is correctly converted into legal deliveries.
+- Real frontend and backend integration replaced fixed sample probabilities.
+- End-to-end tests confirmed successful predictions and input validation.
 
 ## 8. Limitations and next steps
 
-- The data ends in 2019 and does not include current player form, pitch conditions, toss information or line-ups. Sparse city samples and probability calibration remain limitations.
-- Review the API contract with Dhanush and Shishir and complete the backend pull request.
-- Verify the frontend with the real API, including successful predictions, error handling, validation and responsive display. Add Dhanush's verified evidence to this report.
-- Finalise and review the combined Sprint 2 report after end-to-end integration; evaluate model calibration and additional match edge cases in Sprint 3.
+- The dataset ends in 2019 and does not include current player form, pitch conditions, toss information or line-ups.
+- Sparse city samples and probability calibration remain model limitations.
+- Conduct additional edge-case, responsive design and error-handling tests.
+- Improve the application and model evaluation in Sprint 3.
+- Complete team review and submission of the Sprint 2 report.
 
 ## Sources and evidence
 
 - [Sprint 1 report](report.md)
-- [Charan's Sprint 2 data notes](data_notes_sprint2.md) and [data/QA section](charan_sprint2_section.md)
+- [Charan's Sprint 2 data notes](data_notes_sprint2.md)
+- [Charan's data and QA section](charan_sprint2_section.md)
 - [Shishir's model summary](model_summary.md)
 - [API contract](api_contract.md)
-- [API prediction screenshot](sprint2_predict.png) and [pytest screenshot](sprint2_pytest.png)
+- [API prediction screenshot](sprint2_predict.png)
+- [Pytest screenshot](sprint2_pytest.png)
+- [Frontend prediction screenshot](sprint2_frontend.png)
+- [Frontend validation matrix](validation_matrix.md)
